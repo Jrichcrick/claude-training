@@ -2,7 +2,7 @@
   "_comment": "Ledger of episodes the automation has already evaluated. Prevents re-sending the same episode and lets a run recover after a missed day. Newest first. Trim entries older than ~90 days.",
   "last_run_utc": "2026-11-07T23:10:00Z",
   "status": "bridge_stale",
-  "last_run_note": "2026-12-15T23:08Z: feed-bridge status.json run_at 2026-09-19T19:49:15Z (~87 days old, >30h threshold); origin/main has no newer commit. No episodes processed. last_run_utc left unchanged so the backlog is picked up when the bridge resumes.",
+  "last_run_note": "2026-12-16T23:08Z: feed-bridge status.json run_at 2026-09-19T19:49:15Z (~88 days old, >30h threshold); origin/main has no newer commit. No episodes processed. last_run_utc left unchanged so the backlog is picked up when the bridge resumes.",
   "episodes": [
     {
       "guid": "05d6a935-f68e-4fd0-b9b7-fd2ce936d402",
