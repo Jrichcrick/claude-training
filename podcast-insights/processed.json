@@ -2,7 +2,7 @@
   "_comment": "Ledger of episodes the automation has already evaluated. Prevents re-sending the same episode and lets a run recover after a missed day. Newest first. Trim entries older than ~90 days.",
   "last_run_utc": "2026-11-07T23:10:00Z",
   "status": "bridge_stale",
-  "last_run_note": "2026-12-22T23:08Z: feed-bridge status.json run_at 2026-09-19T19:49:15Z (~94 days old, >30h threshold); origin/main has no newer commit. No episodes processed. last_run_utc left unchanged. NOTE: last_run_utc (2026-11-07) is later than the last good bridge run (2026-09-19), so on resume select episodes published since 2026-09-19 and rely on GUID dedupe, or that gap will be skipped.",
+  "last_run_note": "2026-12-23T23:08Z: feed-bridge status.json run_at 2026-09-19T19:49:15Z (~95 days old, >30h threshold); origin/main has no newer commit. No episodes processed. last_run_utc left unchanged. NOTE: last_run_utc (2026-11-07) is later than the last good bridge run (2026-09-19), so on resume select episodes published since 2026-09-19 and rely on GUID dedupe, or that gap will be skipped.",
   "episodes": [
     {
       "guid": "05d6a935-f68e-4fd0-b9b7-fd2ce936d402",
