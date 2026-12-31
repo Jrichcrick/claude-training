@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Everything hot at once</title>
+<meta name="claude:search" content="A dinner timing planner. Pick dishes and the time you want to eat, and it works backward to say when to start each one so everything is ready together. It staggers prep for one or two cooks, spots oven temperature clashes, and counts down to the next step. Looks like illustrated plates on a red gingham tablecloth. Also: meal timer, cooking schedule, holiday dinner planner, roast timing calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0f0c);--ink:light-dark(#2b100b,#ffeee8);--soft:light-dark(#6e4a42,#d9b3a8);--red:light-dark(#d5331d,#a82413);--line:light-dark(#f0d5cd,#4c2a23);--pink:light-dark(#ffe1d9,#3a1c16);--rest:light-dark(#f5a899,#8a4a3d);--cloth:light-dark(#fff,#2a120e);--check:light-dark(#d5331d80,#a8241380);--yolk:#ffc62e;--card:light-dark(#fff,#2f1712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(16px,calc((100% - 1200px)/2),4vw)}
+h1,h2{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(25px,3.4vw,34px)}h3{font-size:18px;margin:26px 0 10px}
+p{margin:8px 0 0;max-width:66ch}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:8px 16px;font-weight:700;background:var(--pink)}
+button:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+input,select{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--card);max-width:100%}
+header{background:var(--red);color:#fff;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between}
+header :focus-visible{outline-color:#fff}
+header>div:first-child{flex:1 1 330px}
+.eat{display:grid;gap:6px;justify-items:start}
+.eat label{font-weight:700}
+.eat div{display:flex;gap:8px}
+.eat button{background:#0003;color:#fff;padding:8px 12px}
+.eat input{font-size:26px;font-weight:700;height:60px;border:0;background:#fff;color:#2b100b;color-scheme:light}
+#cloth{background-color:var(--cloth);background-image:repeating-linear-gradient(0deg,var(--check) 0 32px,transparent 32px 64px),repeating-linear-gradient(90deg,var(--check) 0 32px,transparent 32px 64px)}
+#plates{display:flex;flex-wrap:wrap;justify-content:center;gap:18px clamp(12px,3vw,36px)}
+.plate{width:clamp(138px,20vw,210px);text-align:center;position:relative}
+.plate svg{width:100%;display:block}
+.tag{background:var(--card);border-radius:8px;padding:6px 8px;margin-top:-8px;position:relative;line-height:1.25;box-shadow:0 3px 0 #2b100b2e}
+.tag b{display:block}.tag span{color:var(--soft);font-size:15px}
+.x{position:absolute;right:2px;top:2px;width:44px;padding:0;border-radius:50%;background:var(--card);font-size:20px;line-height:1}
+.empty{background:var(--card);border-radius:12px;padding:24px;text-align:center}
+.next{background:var(--yolk);color:#2b100b;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;padding-block:20px}
+.next strong{font:400 clamp(26px,4vw,38px)/1.05 "Alfa Slab One",Rockwell,serif}
+.next div{flex:1 1 260px;font-size:17px}.next button{background:#2b100b;color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.warn{background:var(--pink);border-radius:12px;padding:14px 18px;margin-top:14px}
+.warn button{background:var(--red);color:#fff;margin-top:10px}
+i.k{font-style:normal;font-weight:700;padding:1px 7px;border-radius:5px;white-space:nowrap}
+.prep,.finish{background:var(--yolk);color:#2b100b}.cook{background:var(--red);color:#fff}.rest{background:var(--rest);color:var(--ink)}
+#time{margin-top:22px;display:grid;grid-template-columns:minmax(0,1fr)}
+.row,.axis{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 14px;align-items:center}
+.row{border-top:1px solid var(--line);padding:6px 0}
+.row button{text-align:left;padding:6px 10px;margin-left:-10px;background:none;line-height:1.2}
+.row small{display:block;font-weight:400;font-size:14px;color:var(--soft);text-decoration:underline}
+.track{position:relative;height:40px}
+.bar{position:absolute;top:4px;height:32px;border-radius:6px;font-size:14px;font-weight:700;line-height:32px;text-align:center;overflow:hidden;white-space:nowrap;border-right:2px solid var(--bg)}
+.axis .track{height:26px;font-size:14px;color:var(--soft)}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.grid{position:absolute;top:-7px;bottom:-7px;width:1px;background:var(--line)}
+.now,.eatline{position:absolute;top:-7px;bottom:-7px;width:3px;background:var(--ink)}.now{background:#1c7fd6}
+.do{background:var(--pink)}.do .opts button:not([aria-pressed=true]){background:var(--card)}
+ol{list-style:none;margin:20px 0 0;padding:0;columns:2;column-gap:40px}
+li{break-inside:avoid;border-top:1px solid var(--line)}
+li label{display:grid;grid-template-columns:26px 82px minmax(0,1fr);gap:10px;padding:12px 0;cursor:pointer}
+li input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--red)}
+li time{font-weight:700;white-space:nowrap}li b{display:block}
+li span span{color:var(--soft)}li.done{opacity:.6}li.done b{text-decoration:line-through}
+.do li,.do ol{border-color:var(--rest)}
+#pantry{display:grid}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,225px),1fr));gap:8px}
+.pick button{display:flex;gap:12px;align-items:center;text-align:left;padding:8px 12px 8px 8px;line-height:1.25}
+.pick button[aria-pressed=true]{background:var(--yolk);color:#2b100b}
+.pick svg{width:58px;flex:none}.pick small{display:block;font-weight:400;font-size:14px}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);padding:24px;width:min(440px,calc(100% - 32px))}
+dialog::backdrop{background:#2b100b99}
+dialog label{display:grid;gap:4px;margin-top:14px;font-weight:600}
+dialog .opts button[type=submit]{background:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b100b;color:#fff;border-radius:12px;padding:8px 8px 8px 18px;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);min-height:60px;z-index:5}
+#toast button{background:var(--yolk);color:#2b100b}
+footer{background:var(--red);color:#fff}
+@media(max-width:760px){ol{columns:1}.row,.axis{grid-template-columns:minmax(0,1fr)}.row button br,.axis>b{display:none}.row small{display:inline;margin-left:8px}.plate{width:calc(50% - 8px);max-width:190px}}
+</style></head><body>
+<header class="band"><div><h1>Everything hot at once</h1><p>Choose what you’re cooking and when you want to eat. This works backward and tells you when to start each dish.</p></div>
+<div class="eat"><label for="at">Dinner’s at</label><div><button id="less" aria-label="15 minutes earlier">−15</button><input type="time" id="at"><button id="more" aria-label="15 minutes later">+15</button></div><span id="day"></span></div></header>
+<section class="band" id="cloth" aria-label="Your menu"><div id="plates"></div></section>
+<section class="band next" id="next" aria-live="polite"></section>
+<main>
+<section class="band"><h2>The run-up to dinner</h2>
+<p>Your hands are busy during <i class="k prep">prep</i>, free during <i class="k cook">cooking</i> and <i class="k rest">resting</i>. Tap a dish to change its times.</p>
+<div class="opts"><button id="cook1">One cook</button><button id="cook2">Two cooks</button><button id="unit"></button></div>
+<div id="warns"></div><div id="time"></div></section>
+<section class="band do"><h2>What to do, and when</h2>
+<div class="opts"><button id="ring"></button><button id="copy">Copy the plan</button><button id="clear">Clear ticks</button></div><ol id="list"></ol></section>
+<section class="band"><h2>Add to the table</h2>
+<div class="opts"><input type="search" id="find" placeholder="Find a dish" aria-label="Find a dish"><button id="own">Add your own dish</button><button id="wipe">Clear the table</button></div><div id="pantry"></div></section>
+</main>
+<footer class="band"><p>Times are typical starting points. Ovens, pans and cuts vary, so go by a thermometer for meat and fish. The temperatures here follow US food safety guidance. Don’t leave cooked food out for more than two hours.</p><p>Your menu is saved in this browser only.</p></footer>
+<dialog id="dlg"><form id="form"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ---- drawing: food seen from above, light from the upper left
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,E=(x,y,a,b,f,t=0)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" transform="rotate(${t} ${x} ${y})"/>`,
+P=(d,f)=>`<path d="${d}" fill="${f}"/>`,L=(d,s,w=4)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,
+R=(x,y,w,h,r,f,t=0)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${r}" fill="${f}" transform="rotate(${t} ${x} ${y})"/>`,
+many=(pts,f)=>pts.map((p,i)=>f(...p,i)).join(''),
+spots=[[-34,-26],[0,-38],[34,-24],[-44,6],[-12,-6],[22,2],[46,10],[-26,34],[8,30],[34,38]],
+herb=many([[-20,-14],[14,-22],[26,14],[-8,20],[-34,10],[4,2]],(x,y,i)=>E(x,y,5,2.5,'#2f8a45',i*50)),
+bowl=(f)=>C(0,0,66,'#c9d6e6')+C(0,0,61,f),
+tin=(f,g)=>R(3,5,132,96,12,'#0002')+R(0,0,132,96,12,'#2d62b3')+R(0,0,118,82,8,f)+g;
+const bird=(k,b,s,h)=>`<g transform="scale(${k})">`+E(4,8,50,44,'#0002')+E(-36,28,15,30,s,48)+E(36,28,15,30,s,-48)+C(-58,48,7,'#fff3dc')+C(58,48,7,'#fff3dc')+E(0,-2,45,48,b)+P('M8 -49C62 -38 58 40 8 45C32 18 32 -22 8 -49Z',s)+E(-16,-16,13,22,h,18)+E(-46,-8,11,25,s,14)+E(46,-8,11,25,s,-14)+L('M0 -34V30',s,3)+'</g>';
+const ART={
+chicken:()=>many([[-52,-34],[50,-40],[0,58]],(x,y)=>C(x,y,12,'#f7dc4a')+C(x,y,8,'#fff2a0'))+bird(.98,'#d98a35','#b0641f','#f3b863'),
+turkey:()=>many([[-56,-22],[56,-26],[-48,-44],[46,-48],[0,60],[14,58]],(x,y)=>C(x,y,8,'#b3122e')+C(x-2,y-2,2.5,'#f58b98'))+bird(1.12,'#b9642a','#8c4116','#e09a55'),
+beef:()=>many([[-38,0],[-14,-3],[10,-3],[34,0]],(x,y)=>E(x+3,y+4,25,40,'#0002')+E(x,y,25,40,'#5c2a19')+E(x-2,y,20,34,'#b9655a')+E(x-3,y,14,26,'#db7f78'))+herb,
+ham:()=>E(4,6,56,46,'#0002')+E(0,0,56,46,'#c4543f')+E(-3,-3,50,40,'#e8806b')+[-30,-12,6,24].map(x=>L(`M${x-14} -34L${x+20} 32M${x+20} -34L${x-14} 32`,'#b8452f',2.5)).join('')+C(-16,-8,4,'#5c2a19')+C(12,-6,4,'#5c2a19')+C(-2,18,4,'#5c2a19'),
+salmon:()=>[-24,24].map(y=>R(3,y+4,104,38,17,'#0002')+R(0,y,104,38,17,'#f08056')+[-34,-14,6,26].map(x=>L(`M${x} ${y-15}q14 15 0 30`,'#ffc0a3',3)).join('')).join('')+C(44,0,13,'#f7dc4a')+C(44,0,9,'#fff2a0')+herb,
+steak:()=>P('M-52 -14C-44 -52 30 -54 50 -20C64 14 28 48 -6 44C-36 42 -58 22 -52 -14Z','#f0d3b0')+P('M-45 -12C-36 -43 26 -45 43 -18C54 10 24 39 -6 36C-32 34 -50 18 -45 -12Z','#7c3a22')+[-28,-8,12,32].map(x=>L(`M${x-10} 24L${x+6} -30`,'#4c1d10',5)).join('')+R(-4,-4,22,18,4,'#ffe680',12),
+lasagna:()=>tin('#e2512f',many(spots,(x,y,i)=>E(x*1.05,y*.8,17,10,i%3?'#ffd87a':'#fff0c2',i*30))+herb),
+nut:()=>R(3,5,118,60,14,'#0002')+R(0,0,118,60,14,'#8a552c')+R(0,-4,110,46,12,'#aa7140')+many(spots,(x,y,i)=>E(x,y*.5-3,6,4,i%2?'#e8c48c':'#5c3319',i*40))+herb,
+mash:()=>bowl('#f6e3a1')+L('M-38 6C-34 -40 40 -42 38 2C36 34 -20 34 -18 6C-16 -14 16 -14 15 2','#e4c873',8)+R(0,2,20,17,4,'#ffd23a',14)+herb,
+roasties:()=>many(spots,(x,y,i)=>E(x+2,y+4,20,14,'#0002',i*37)+E(x,y,20,14,'#d9952f',i*37)+E(x-3,y-3,13,8,'#f5c663',i*37))+herb,
+rice:()=>bowl('#fffaf0')+Array.from({length:64},(_,i)=>{const r=7*Math.sqrt(i),a=i*2.4;return E(r*Math.cos(a),r*Math.sin(a),6,2.4,i%3?'#e6dcc6':'#fff',i*67)}).join('')+herb,
+beans:()=>[-32,-22,-12,-2,8,18,28,36].map((y,i)=>L(`M${-50+i%3*6} ${y+6}Q0 ${y-14+i%2*18} ${50-i%2*8} ${y+2}`,i%2?'#2f8a3e':'#4bab4c',9)).join('')+many([[-14,-6],[16,8],[2,24]],(x,y)=>E(x,y,8,4,'#f5e2b8',30)),
+carrots:()=>[-30,-10,10,30].map((x,i)=>P(`M${x-10} -34Q${x} -44 ${x+10} -34L${x+2} 50Q${x} 54 ${x-2} 50Z`,i%2?'#f0791c':'#e2640f')+L(`M${x-4} -26L${x-1} 26`,'#ffb066',3)+L(`M${x} -38l-6 -14M${x} -38l1 -17M${x} -38l7 -13`,'#3f9a48',4)).join(''),
+broccoli:()=>many([[-32,-20],[4,-34],[36,-12],[-34,22],[0,6],[30,30]],(x,y)=>L(`M${x} ${y}l5 24`,'#9bc466',11)+C(x-11,y,13,'#23723a')+C(x+11,y,13,'#23723a')+C(x,y-9,15,'#2f8a45')+C(x-4,y-13,6,'#5bb35f')),
+corn:()=>[-26,0,26].map(y=>R(2,y+4,108,22,11,'#0002')+R(0,y,108,22,11,'#f0b41d')+Array.from({length:11},(_,i)=>C(-47+i*9.4,y-5,3.8,'#ffe066')+C(-47+i*9.4,y+4,3.8,'#ffd23a')).join('')).join('')+R(4,-26,18,14,3,'#fff2a0'),
+mac:()=>tin('#f29a1f',many(spots,(x,y,i)=>`<g transform="translate(${x*1.1} ${y*.8}) rotate(${i*61})">${L('M-9 5Q0 -13 9 5','#ffd25e',8)}</g>`)),
+stuffing:()=>tin('#a9713b',many(spots,(x,y,i)=>R(x*1.1,y*.8,19,17,4,i%2?'#d9a765':'#c48c4b',i*33))+herb+many([[-22,4],[20,-14],[36,18]],(x,y)=>C(x,y,5,'#b3122e'))),
+gravy:()=>E(0,4,68,42,'#0002')+E(0,0,66,40,'#dbe4ef')+P('M50 -18L84 -4L50 16Z','#dbe4ef')+E(-2,0,56,32,'#8a4a1e')+P('M44 -9L70 -3L44 7Z','#8a4a1e')+L('M-38 -8Q-16 -24 14 -20','#c98548',5),
+salad:()=>bowl('#3f9a48')+many(spots,(x,y,i)=>E(x,y,20,12,i%2?'#7cc257':'#57ab4b',i*41)+L(`M${x-9} ${y}h18`,'#c4e59b',2))+many([[-22,-20],[24,-10],[-6,24]],(x,y)=>C(x,y,11,'#e2321f')+C(x-3,y-3,3.5,'#ff9a87'))+many([[8,-32],[30,24],[-36,12]],(x,y)=>C(x,y,9,'#dff2c4')+C(x,y,5,'#f4fbe2')),
+rolls:()=>many([[-26,-26],[26,-26],[-26,26],[26,26],[0,0]],(x,y)=>C(x+3,y+4,25,'#0002')+C(x,y,25,'#c97c2b')+C(x-3,y-4,19,'#eaaa52')+E(x-8,y-11,8,5,'#ffdc98',-30)),
+pasta:()=>bowl('#f2cf6b')+[48,40,32,24].map((r,i)=>`<circle r="${r}" cx="${i*2-3}" fill="none" stroke="${i%2?'#dfae3f':'#ffe49a'}" stroke-width="5"/>`).join('')+P('M-28 -8C-24 -34 24 -30 28 -4C34 22 -4 34 -18 22C-32 18 -32 6 -28 -8Z','#d83a1f')+C(-6,-6,9,'#ef6a47')+herb,
+pie:()=>C(4,6,66,'#0002')+C(0,0,66,'#a9b4c2')+C(0,0,60,'#d48b38')+C(0,0,50,'#a8481f')+[-32,-11,11,32].map(t=>{const h=Math.sqrt(2500-t*t);return L(`M${t} ${-h}V${h}`,'#eeb465',10)}).join('')+[-32,-11,11,32].map(t=>{const h=Math.sqrt(2500-t*t);return L(`M${-h} ${t}H${h}`,'#f7c981',10)}).join('')+Array.from({length:22},(_,i)=>C(56*Math.cos(i*.2856),56*Math.sin(i*.2856),7.5,'#e8a854')).join(''),
+brownies:()=>many([[-26,-26],[26,-26],[-26,26],[26,26]],(x,y)=>R(x+3,y+4,46,46,5,'#0003')+R(x,y,46,46,5,'#4a2415')+R(x-2,y-3,38,36,4,'#6b3820')+L(`M${x-14} ${y-6}l12 5 8 -9 9 8`,'#8c5233',2.5)),
+own:()=>L('M-34 -38V-8Q-34 4 -24 4T-14 -8V-38M-24 -38V44','#8b98a8',7)+P('M20 -40Q46 -30 38 8H26V44H16V-40Z','#8b98a8')};
+const svg=id=>`<svg viewBox="-100 -100 200 200" aria-hidden="true">${C(4,8,92,'#2b100b33')+C(0,0,92,'#fff')+C(0,0,92,'#fbfaf8')+`<circle r="88" fill="none" stroke="#2d62b3" stroke-width="4"/>`+C(2,3,72,'#dfe3ea')+C(0,0,71,'#fff')}${(ART[id]||ART.own)()}</svg>`;
+// ---- dishes: [kind, minutes, instruction]; {n} is a temperature in °F
+const D={},add=(cat,id,n,w,t,steps,off=0)=>D[id]={cat,id,n,w,t,steps,off};
+add('Mains','chicken','Roast chicken','oven',425,[['prep',15,'Pat dry, season well. For a 4 to 5 lb (2 kg) bird.'],['cook',75,'Done at {165} in the thickest part of the thigh.'],['rest',15,'Take it out and let it rest before carving.']]);
+add('Mains','turkey','Roast turkey','oven',325,[['prep',30,'Fully thawed, dried and seasoned. For 12 to 14 lb (6 kg), unstuffed.'],['cook',200,'Start checking early. Done at {165} in the thigh and breast.'],['rest',40,'Take it out, tent loosely with foil, then carve.']]);
+add('Mains','beef','Beef roast','oven',325,[['prep',15,'Season and tie if needed. For a 4 lb (1.8 kg) boneless roast.'],['cook',100,'Take it out at {145}.'],['rest',20,'Tent loosely with foil. Slice across the grain.']]);
+add('Mains','ham','Baked ham','oven',325,[['prep',10,'Score and glaze. For a 7 lb (3 kg) fully cooked half ham.'],['cook',140,'Cover with foil for most of it. Hot through at {140}.'],['rest',15,'Take it out and rest before slicing.']]);
+add('Mains','salmon','Baked salmon','oven',400,[['prep',8,'Oil, salt, lemon. For fillets about 1 in (2.5 cm) thick.'],['cook',14,'Done at {145}, when it flakes easily.']]);
+add('Mains','steak','Pan-seared steak','stove',0,[['prep',8,'Dry well, salt, get the pan very hot. For 1 in (2.5 cm) steaks.'],['finish',10,'Sear, turning often, to {145}.'],['rest',5,'Rest on a warm plate.']]);
+add('Mains','lasagna','Lasagna','oven',375,[['prep',40,'Layer it up with sauce that’s already made.'],['cook',50,'Foil on for the first 30 minutes, then off to brown.'],['rest',15,'Take it out and let it set so it slices cleanly.']]);
+add('Mains','nut','Nut roast','oven',350,[['prep',25,'Mix, then press firmly into a lined loaf tin.'],['cook',50,'Firm to the touch and browned on top.'],['rest',10,'Take it out, then turn out of the tin.']]);
+add('Mains','pasta','Pasta with red sauce','stove',0,[['cook',12,'Bring a big pot of salted water to a boil. Warm the sauce.'],['cook',10,'Pasta in. Taste a couple of minutes before the packet says.'],['finish',3,'Drain, then toss with the sauce.']]);
+add('Sides','mash','Mashed potatoes','stove',0,[['prep',15,'Peel and cut into even chunks. Cover with cold salted water.'],['cook',30,'Bring to a boil, then simmer until a knife slides through.'],['finish',8,'Drain, steam dry, mash with warm milk and butter.']]);
+add('Sides','roasties','Roast potatoes','oven',425,[['prep',20,'Peel, parboil until the edges soften, shake and oil.'],['cook',50,'Turn halfway. Golden and crisp.']]);
+add('Sides','carrots','Roasted carrots','oven',425,[['prep',10,'Peel, halve the thick ones, oil and salt.'],['cook',35,'Turn once. Tender with browned edges.']]);
+add('Sides','broccoli','Roasted broccoli','oven',425,[['prep',8,'Cut into florets, dry well, oil and salt.'],['cook',20,'Leave space between pieces so they brown.']]);
+add('Sides','beans','Green beans','stove',0,[['prep',10,'Trim the ends. Put a pan of salted water on.'],['cook',6,'Beans in. Bright green with a little bite.']]);
+add('Sides','corn','Corn on the cob','stove',0,[['prep',12,'Husk, and bring a big pot of water to a boil.'],['cook',6,'Corn in. Serve straight away with butter.']]);
+add('Sides','rice','White rice','stove',0,[['prep',5,'Rinse until the water runs mostly clear.'],['cook',18,'Bring to a boil, then lid on, lowest heat.'],['rest',10,'Heat off, lid on. Fluff with a fork.']]);
+add('Sides','mac','Baked mac and cheese','oven',350,[['prep',30,'Boil the pasta short, make the sauce, combine.'],['cook',30,'Bubbling at the edges.'],['rest',5,'Take it out and let it settle.']]);
+add('Sides','stuffing','Stuffing in a dish','oven',350,[['prep',25,'Soften the onion and celery, mix with bread and stock.'],['cook',45,'Foil on, then off to crisp. {165} in the middle.']]);
+add('Sides','gravy','Gravy','stove',0,[['finish',10,'Whisk flour into the pan juices, add stock, simmer.']]);
+add('Sides','salad','Green salad','none',0,[['prep',12,'Wash, dry, chop. Keep it cold and dress at the table.']]);
+add('Sides','rolls','Warm bread rolls','oven',350,[['cook',8,'Already-baked rolls, wrapped in foil.']]);
+add('Desserts','pie','Apple pie','oven',400,[['prep',40,'Fill, top and crimp, using dough that’s already chilled.'],['cook',55,'Juices bubbling. Shield the edge with foil if it browns early.'],['rest',90,'Take it out. Cooling is what sets the filling.']],45);
+add('Desserts','brownies','Brownies','oven',350,[['prep',15,'Mix and pour into a lined tin.'],['cook',28,'A few moist crumbs on a skewer.'],['rest',30,'Take them out and cool in the tin.']],45);
+const OWN=[['prep',10,'Get it ready.'],['cook',30,'Check it a little early.'],['rest',0,'Take it off the heat and let it rest.']],
+WORD={prep:'Prep',cook:'Cook',finish:'Finish',rest:'Rest'},KEY='hot-at-once-1';
+let S,undo,tt,rang=0,actx;
+const base=m=>D[m.id]||{id:m.id,n:'Your dish',w:'oven',t:350,steps:OWN,off:0},
+dish=m=>{const b=base(m);return{id:m.id,n:m.n||b.n,w:m.w||b.w,t:m.t||b.t,off:m.off??b.off,steps:b.steps.map((s,i)=>[s[0],m.m?.[i]??s[1],s[2]])}},
+clock=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),
+at=m=>S.at+m*6e4,T=m=>clock(at(m)),
+oven=f=>S.c?Math.round((f-32)/18)*10+'°C':f+'°F',meat=f=>S.c?Math.round((f-32)/1.8)+'°C':f+'°F',
+txt=s=>s.replace(/\{(\d+)\}/g,(_,f)=>meat(+f)),
+span=n=>{n=Math.max(0,Math.round(n));const h=n/60|0,m=n%60;return h?h+' h'+(m?' '+m+' min':''):m+' min'},
+and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1),
+hit=(a,b)=>a.s<b.e&&b.s<a.e;
+// Work backward from the table, then slide prep earlier until no cook has two jobs at once.
+function plan(){
+ const ds=S.menu.map(dish),all=[];
+ ds.forEach(d=>{let t=d.off;d.p=[];for(let i=d.steps.length;i--;){const[k,m,x]=d.steps[i];if(m>0){const o={d,i,k,s:t-m,e:t,x,key:d.id+i};d.p.unshift(o);all.push(o)}t-=m}});
+ const busy=all.filter(o=>o.k=='finish'),fixed=[...busy];
+ all.filter(o=>o.k=='prep').sort((a,b)=>b.e-a.e).forEach(o=>{const m=o.e-o.s;for(;;){const h=busy.filter(b=>hit(o,b));if(h.length<S.cooks)break;o.e=Math.max(...h.map(b=>b.s));o.s=o.e-m}busy.push(o)});
+ const ov=all.filter(o=>o.k=='cook'&&o.d.w=='oven').sort((a,b)=>a.s-b.s),list=all.map(o=>({s:o.s,key:o.key,b:({prep:'Prep the ',cook:'Start the ',finish:'Finish the ',rest:'Rest the '})[o.k]+low(o.d.n),x:(o.k=='cook'&&o.d.w=='oven'?`Into the oven at ${oven(o.d.t)}. `:'')+txt(o.x)+` (${span(o.e-o.s)})`}));
+ ds.forEach(d=>{const l=d.p.at(-1);if(l&&l.k=='cook'&&d.off)list.push({s:l.e,key:d.id+'out',b:'Take out the '+low(d.n),x:d.off<0?'Cover with foil to keep it warm, and reheat if it cools.':'It’s ready to serve.'})});
+ if(ov[0])list.push({s:ov[0].s-15,key:'oven',b:'Turn the oven on',x:`Set it to ${oven(ov[0].d.t)}.`});
+ if(ds.length)list.push({s:0,key:'eat',b:'Dinner’s on',x:'Everything to the table.'});
+ list.sort((a,b)=>a.s-b.s||(a.key=='eat')-(b.key=='eat'));
+ return{ds,all,ov,list,fixed,first:list[0]?.s??0}}
+const low=n=>D[Object.keys(D).find(k=>D[k].n==n)]?n[0].toLowerCase()+n.slice(1):n;
+let X;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}
+ const d=new Date(S.at),h='#menu-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+S.menu.filter(m=>D[m.id]).map(m=>'-'+m.id).join('');
+ try{if(location.hash!=h)history.replaceState(null,'',h)}catch{}}
+function draw(){
+ X=plan();const f=document.activeElement?.id,d=new Date(S.at),now=new Date;
+ $('at').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ $('day').textContent=d.toDateString()==now.toDateString()?'Today':'Tomorrow';
+ $('plates').innerHTML=X.ds.map(d=>`<div class="plate">${svg(d.id)}<button class="x" id="x-${d.id}" data-x="${d.id}" aria-label="Remove ${esc(d.n)}">×</button><div class="tag"><b>${esc(d.n)}</b><span>Start ${T(d.p[0]?.s??d.off)}</span></div></div>`).join('')||'<div class="empty"><b>The table’s empty.</b><br>Add a dish from the list below.</div>';
+ for(const n of[1,2])$('cook'+n).setAttribute('aria-pressed',S.cooks==n);
+ $('unit').textContent=S.c?'Switch to °F':'Switch to °C';
+ $('ring').textContent=S.ring?'Chime is on':'Chime at each step';$('ring').setAttribute('aria-pressed',!!S.ring);
+ // warnings
+ const W=[];
+ X.ov.forEach((a,i)=>X.ov.slice(i+1).forEach(b=>{if(!hit(a,b)||a.d.t==b.d.t)return;
+  const g=Math.abs(a.d.t-b.d.t),when=`${T(Math.max(a.s,b.s))} to ${T(Math.min(a.e,b.e))}`,[sh,lo]=a.e-a.s<b.e-b.s?[a,b]:[b,a];
+  if(g<=25)return W.push(`<b>${esc(a.d.n)} and ${esc(low(b.d.n))} can share the oven.</b> They’re only a little apart, so use ${oven(Math.min(a.d.t,b.d.t))} and allow a few extra minutes.`);
+  const off=sh.d.off-(sh.e-lo.s);
+  W.push(`<b>One oven, two temperatures.</b> From ${when}, the oven needs to be ${oven(a.d.t)} for the ${esc(low(a.d.n))} and ${oven(b.d.t)} for the ${esc(low(b.d.n))}. You can meet in the middle and check both often${off>=-120?`, or do the ${esc(low(sh.d.n))} first and keep it warm.<br><button id="fix-${sh.d.id}" data-fix="${sh.d.id}" data-off="${off}">Do the ${esc(low(sh.d.n))} first</button>`:', or swap one for something on the stove.'}`)}));
+ const crowd=X.ov.find(a=>X.ov.filter(b=>b.s<=a.s&&b.e>a.s).length>3);
+ if(crowd)W.push(`<b>The oven’s getting full.</b> More than three dishes are in at ${T(crowd.s)}. Check they fit, and expect them to take a bit longer.`);
+ const j=X.fixed.find(a=>X.fixed.filter(b=>b.s<=a.s&&b.e>a.s).length>S.cooks);
+ if(j)W.push(`<b>All hands at ${T(j.s)}.</b> These need finishing at once: ${esc(and(X.fixed.filter(b=>hit(b,j)).map(b=>low(b.d.n))))}. Ask for help, or finish one a little early.`);
+ $('warns').innerHTML=W.map(w=>`<div class="warn">${w}</div>`).join('');
+ // timeline
+ const hi=Math.max(0,...X.ds.map(d=>d.off)),lo=Math.min(X.first,-30),w=hi-lo,pc=m=>(m-lo)/w*100,step=[15,30,60,120].find(s=>w/s<=6)||180,ticks=[];
+ const z=(d.getHours()*60+d.getMinutes());for(let m=Math.ceil((lo+z)/step)*step-z;m<=hi;m+=step)if(pc(m)>5&&pc(m)<95)ticks.push(m);
+ const lines=ticks.map(m=>`<div class="grid" style="left:${pc(m)}%"></div>`).join('')+`<div class="eatline" style="left:calc(${pc(0)}% - 3px)"></div><div class="now" hidden></div>`;
+ X.pc=pc;
+ $('time').innerHTML=!X.ds.length?'':`<div class="axis"><b></b><div class="track">${ticks.map(m=>`<span style="left:${pc(m)}%">${T(m)}</span>`).join('')}</div></div>`+[...X.ds].sort((a,b)=>(a.p[0]?.s??0)-(b.p[0]?.s??0)).map(d=>`<div class="row"><button id="e-${d.id}" data-e="${d.id}">${esc(d.n)}<small>Change times</small></button><div class="track">${lines}${d.p.map(o=>{const v=(o.e-o.s)/w*100;return`<div class="bar ${o.k}" style="left:${pc(o.s)}%;width:${v}%" title="${WORD[o.k]}, ${T(o.s)} to ${T(o.e)}">${v>14?span(o.e-o.s):''}</div>`}).join('')}</div></div>`).join('');
+ $('list').innerHTML=X.list.map(o=>`<li class="${S.done[o.key]?'done':''}"><label><input type="checkbox" id="t-${o.key}" data-t="${o.key}" ${S.done[o.key]?'checked':''}><time>${T(o.s)}</time><span><b>${esc(o.b)}</b><span>${esc(o.x)}</span></span></label></li>`).join('');
+ pantry();save();tick();if(f&&$(f)&&document.activeElement!=$(f))$(f).focus({preventScroll:true})}
+function pantry(){const q=$('find').value.trim().toLowerCase(),on=new Set(S.menu.map(m=>m.id));
+ $('pantry').innerHTML=['Mains','Sides','Desserts'].map(c=>{const a=Object.values(D).filter(d=>d.cat==c&&d.n.toLowerCase().includes(q));return a.length?`<h3>${c}</h3><div class="pick">${a.map(d=>`<button id="p-${d.id}" data-p="${d.id}" aria-pressed="${on.has(d.id)}">${svg(d.id)}<span>${d.n}<small>${span(d.steps.reduce((s,x)=>s+x[1],0))}${d.w=='oven'?', oven '+oven(d.t):d.w=='stove'?', stovetop':', no cooking'}</small></span></button>`).join('')}</div>`:''}).join('')||'<p>Nothing by that name. Use “Add your own dish” to put it on the table.</p>'}
+function tick(){
+ const now=(Date.now()-S.at)/6e4,n=X.list.find(o=>!S.done[o.key]),any=X.list.some(o=>S.done[o.key]);let h;
+ if(!X.ds.length)h='<strong>Nothing on yet</strong><div>Pick a few dishes and your start times appear here.</div>';
+ else if(!n)h='<strong>Enjoy your dinner</strong><div>Every step is ticked off.</div>';
+ else if(!any&&now>X.first+5)h=`<strong>That’s cutting it close</strong><div>This menu needed a start at ${T(X.first)}. If you begin now, the earliest you can eat is ${clock(soon())}.</div><button id="shift">Move dinner to ${clock(soon())}</button>`;
+ else{const w=n.s-now;h=`<strong>${w>.5?(w<600?'In '+span(Math.ceil(w)):'At '+T(n.s)):'Now'}</strong><div><b>${esc(n.b)}</b> at ${T(n.s)}. ${esc(n.x)}</div><button id="did" data-k="${n.key}">Done</button>`}
+ if($('next').dataset.h!=h){const f=document.activeElement?.id;$('next').innerHTML=h;$('next').dataset.h=h;if(f=='did')$('did')?.focus()}
+ document.querySelectorAll('.now').forEach(e=>{e.hidden=!(now>X.list[0]?.s&&now<0);e.style.left=X.pc(now)+'%'});
+ const due=X.list.filter(o=>o.s<=now&&o.s>rang);if(due.length&&S.ring)chime();rang=now}
+const soon=()=>Math.ceil((Date.now()-X.first*6e4)/3e5)*3e5;
+function chime(){try{actx??=new AudioContext;actx.resume();[660,880,1100].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+1)})}catch{}}
+function setAt(h,m){const d=new Date;d.setHours(h,m,0,0);if(d<Date.now()-18e5)d.setDate(d.getDate()+1);S.at=+d}
+function toast(t,u){undo=u;$('toast').innerHTML=`<span>${esc(t)}</span>`+(u?'<button id="undo">Undo</button>':'');$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+const change=(t,f)=>{const old=JSON.stringify(S);f();draw();toast(t,()=>{S=JSON.parse(old);draw()})};
+const drop=id=>{const n=dish(S.menu.find(m=>m.id==id)).n;change(n+' removed',()=>{S.menu=S.menu.filter(m=>m.id!=id);for(const k in S.done)if(k.startsWith(id))delete S.done[k]})};
+let ed;
+function edit(m){ed=m||{id:'own'+Date.now().toString(36),fresh:1};const d=dish(ed),mine=!D[ed.id];
+ const opts=[...new Set([-120,-90,-60,-30,-15,0,15,30,45,60,90,d.off])].sort((a,b)=>a-b);
+ $('form').innerHTML=`<h2>${ed.fresh?'Your own dish':esc(d.n)}</h2>`+(mine?`<label>Name<input id="f-n" maxlength="40" required value="${ed.fresh?'':esc(d.n)}"></label><label>Where it cooks<select id="f-w">${[['oven','Oven'],['stove','Stovetop, grill or gadget'],['none','No cooking']].map(o=>`<option value="${o[0]}" ${o[0]==d.w?'selected':''}>${o[1]}</option>`).join('')}</select></label>`:'')
+ +d.steps.map((s,i)=>`<label>${WORD[s[0]]} minutes<input id="f-${i}" type="number" inputmode="numeric" min="0" max="900" required value="${s[1]}"></label>`).join('')
+ +(d.w=='oven'||mine?`<label id="f-tl">Oven temperature, ${S.c?'°C':'°F'}<input id="f-t" type="number" inputmode="numeric" min="${S.c?50:120}" max="${S.c?300:550}" required value="${parseInt(oven(d.t))}"></label>`:'')
+ +`<label>Ready<select id="f-o">${opts.map(o=>`<option value="${o}" ${o==d.off?'selected':''}>${o?span(Math.abs(o))+(o<0?' before dinner':' after dinner'):'With dinner'}</option>`).join('')}</select></label><div class="opts"><button type="submit">${ed.fresh?'Add to the table':'Save'}</button><button type="button" id="f-x">Cancel</button></div>`;
+ const w=$('f-w'),sync=()=>{if(!w)return;$('f-tl').hidden=w.value!='oven';$('f-t').disabled=w.value!='oven'};if(w)w.onchange=sync;sync();$('dlg').showModal()}
+$('form').onsubmit=e=>{e.preventDefault();const d=dish(ed),m={id:ed.id,m:d.steps.map((_,i)=>+$('f-'+i).value),off:+$('f-o').value};
+ if($('f-n')){m.n=$('f-n').value.trim()||'Your dish';m.w=$('f-w').value;if(m.w=='none')m.m[1]=0}
+ const t=$('f-t');if(t&&!t.disabled)m.t=+t.value==parseInt(oven(d.t))?d.t:S.c?Math.round((t.value*1.8+32)/5)*5:+t.value;
+ $('dlg').close();change(m.n?m.n+' saved':d.n+' updated',()=>{const i=S.menu.findIndex(x=>x.id==m.id);i<0?S.menu.push(m):S.menu[i]=m})};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset,i=b.id;
+ if(a.x)drop(a.x);else if(a.e)edit(S.menu.find(m=>m.id==a.e));
+ else if(a.p)S.menu.some(m=>m.id==a.p)?drop(a.p):change(D[a.p].n+' added',()=>S.menu.push({id:a.p}));
+ else if(a.fix)change('Moved earlier',()=>{S.menu.find(m=>m.id==a.fix).off=+a.off});
+ else if(i=='did'){S.done[a.k]=1;draw()}
+ else if(i=='shift'){S.at=soon();draw()}
+ else if(i=='less'||i=='more'){const d=new Date(S.at+(i=='more'?9e5:-9e5));setAt(d.getHours(),d.getMinutes());draw()}
+ else if(i=='cook1'||i=='cook2'){S.cooks=+i[4];draw()}
+ else if(i=='unit'){S.c=!S.c;draw()}
+ else if(i=='ring'){S.ring=!S.ring;if(S.ring){chime();toast('Keep this page open to hear it')}draw()}
+ else if(i=='clear')change('Ticks cleared',()=>S.done={});
+ else if(i=='wipe')change('Table cleared',()=>{S.menu=[];S.done={}});
+ else if(i=='own')edit();else if(i=='f-x')$('dlg').close();
+ else if(i=='undo'){$('toast').hidden=true;undo?.()}
+ else if(i=='copy'){try{await navigator.clipboard.writeText(`Dinner at ${T(0)}\n\n`+X.list.map(o=>`${T(o.s)}  ${o.b}. ${o.x}`).join('\n'));toast('Plan copied')}catch{toast('Copying was blocked here. Select the list and copy it instead.')}}});
+$('list').onchange=e=>{const k=e.target.dataset.t;if(!k)return;e.target.checked?S.done[k]=1:delete S.done[k];draw()};
+$('at').onchange=e=>{const[h,m]=e.target.value.split(':');if(m){setAt(+h,+m);draw()}};
+$('find').oninput=pantry;
+function start(h){
+ let o=h?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ S={cooks:1,c:!/^en-(US|LR)|^en$/.test(navigator.language||'en-US'),ring:false,done:{},menu:['chicken','mash','carrots','beans','gravy','salad'].map(id=>({id})),at:0,...o};
+ const g=location.hash.match(/^#menu-(\d\d)(\d\d)((?:-[a-z]+)*)$/);let linked=0;
+ if(g&&+g[1]<24&&+g[2]<60){const ids=[...new Set(g[3].split('-').filter(i=>Object.hasOwn(D,i)))];if(ids.join()!=S.menu.filter(m=>D[m.id]).map(m=>m.id).join()){S.menu=ids.map(id=>({id}));S.done={};setAt(+g[1],+g[2]);linked=1}}
+ if(!S.at){setAt(19,0);X=plan();if(Date.now()>at(X.first))S.at=Math.ceil((Date.now()-X.first*6e4)/9e5)*9e5}
+ else if(!linked&&Date.now()>S.at+108e5){const d=new Date(S.at);setAt(d.getHours(),d.getMinutes());S.done={}}
+ rang=(Date.now()-S.at)/6e4;draw();setInterval(tick,5000)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
